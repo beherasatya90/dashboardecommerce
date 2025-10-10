@@ -5,6 +5,9 @@ import StatsCard from '@/components/StatsCard';
 import SalesChart from '@/components/SalesChart';
 import RecentOrders from '@/components/RecentOrders';
 import TopProducts from '@/components/TopProducts';
+import Login from '@/components/Login';
+import AddProduct from '@/components/Addproduct';
+import Addcategory from '@/components/Addcategory';
 
 const stats = [
   {
@@ -79,6 +82,21 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
         <SalesChart type="line" />
         <TopProducts />
+      </div>
+
+      {/* Login Component */}
+      <div className="mt-8">
+        <Login />
+      </div>
+
+      {/* Add Product Component */}
+      <div className="mt-8">
+        <AddProduct />
+      </div>
+
+      {/* Add Category Component */}
+      <div className="mt-8">
+        <Addcategory />
       </div>
     </>
   );
