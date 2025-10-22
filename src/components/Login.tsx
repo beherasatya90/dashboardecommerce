@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({ email: "", password: "" });
+  const router = useRouter();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -12,7 +14,9 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(formData);
+    // Fake auth: store a token and redirect to dashboard
+    localStorage.setItem("auth_token", "demo_token");
+    router.replace("/dashboard");
   };
 
   return (
@@ -87,12 +91,12 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-sm text-center text-gray-500 mt-6">
+        {/* <p className="text-sm text-center text-gray-500 mt-6">
           Don’t have an account?{" "}
           <a href="#" className="text-blue-600 font-medium hover:underline">
             Sign up
           </a>
-        </p>
+        </p> */}
       </motion.div>
     </div>
   );

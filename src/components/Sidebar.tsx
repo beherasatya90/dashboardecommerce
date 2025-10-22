@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+//import { GrUserAdmin } from "react-icons/gr";
+import { BiCategory } from "react-icons/bi";
+import { GiTatteredBanner } from "react-icons/gi";
+import { FcAbout } from "react-icons/fc";
+import { MdContactPhone } from "react-icons/md";
 import {
   FiHome,
   FiPackage,
@@ -19,14 +24,51 @@ import {
 } from 'react-icons/fi';
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: FiHome },
+  // { name: 'Login', href: '/', icon: GrUserAdmin },
+  { name: 'Dashboard', href: '/dashboard', icon: FiHome },
+  {
+    name: 'Aboutus',
+    href: '#',
+    icon: FcAbout,
+    subItems: [
+      { name: 'Add AboutusBanner', href: '/aboutus/addaboutusbanner' },
+      { name: 'List AboutusBanner', href: '/aboutus/listaboutusbanner' },
+    ],
+  },
+  {
+    name: 'Contactus',
+    href: '#',
+    icon: MdContactPhone,
+    subItems: [
+      { name: 'Add ContactusBanner', href: '/contactus/addcontactusbanner' },
+      { name: 'List ContactusBanner', href: '/contactus/listaboutusbanner' },
+    ],
+  },
+  {
+    name: 'Banner',
+    href: '#',
+    icon: GiTatteredBanner,
+    subItems: [
+      { name: 'Add Banner', href: '/banner/addbanner' },
+      { name: 'List Banner', href: '/banner/listbanner' },
+    ],
+  },
   {
     name: 'Products',
     href: '#',
     icon: FiPackage,
     subItems: [
-      { name: 'All Products', href: '/products' },
-      { name: 'Add Product', href: '/products/add' },
+      { name: 'All Products', href: '/products/allproduct' },
+      { name: 'Add Product', href: '/products/addproduct' },
+    ],
+  },
+  {
+    name: 'Category',
+    href: '#',
+    icon: BiCategory,
+    subItems: [
+      { name: 'List Category', href: '/category/listcategory' },
+      { name: 'Add Category', href: '/category/addcategory' },
     ],
   },
   { name: 'Orders', href: '/orders', icon: FiShoppingCart },
