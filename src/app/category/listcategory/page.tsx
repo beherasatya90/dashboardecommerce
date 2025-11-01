@@ -1,244 +1,128 @@
-// "use client";
-
-// import { useState } from "react";
-// import { FiEdit, FiTrash2, FiEye } from "react-icons/fi";
-
-// type Category = {
-//   id: number;
-//   image: string;
-//   name: string;
-//   quantity: number;
-//   sale: number;
-//   date: string;
-// };
-
-// export default function CategoryTable() {
-//   const [categories, setCategories] = useState<Category[]>([
-//     {
-//       id: 1,
-//       image: "/electronics.png",
-//       name: "Electronics",
-//       quantity: 120,
-//       sale: 4500,
-//       date: "2025-10-10",
-//     },
-//     {
-//       id: 2,
-//       image: "/clothes.jpg",
-//       name: "Clothes",
-//       quantity: 300,
-//       sale: 7200,
-//       date: "2025-10-12",
-//     },
-//     {
-//       id: 3,
-//       image: "/home.jpg",
-//       name: "Home & Kitchen",
-//       quantity: 150,
-//       sale: 5800,
-//       date: "2025-10-13",
-//     },
-//   ]);
-
-//   const handleDelete = (id: number) => {
-//     setCategories(categories.filter((cat) => cat.id !== id));
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center">
-//       <div className="w-full max-w-6xl bg-white rounded-2xl shadow-lg p-6">
-//         {/* Header */}
-//         <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-//           🗂️ Category List
-//         </h2>
-
-//         {/* Responsive Table */}
-//         <div className="hidden md:block overflow-x-auto">
-//           <table className="min-w-full border border-gray-200 rounded-lg text-sm md:text-base">
-//             <thead className="bg-blue-600 text-white uppercase">
-//               <tr>
-//                 <th className="py-3 px-4 text-left">Category Image</th>
-//                 <th className="py-3 px-4 text-left">Category Name</th>
-//                 <th className="py-3 px-4 text-center">Quantity</th>
-//                 <th className="py-3 px-4 text-center">Sale ($)</th>
-//                 <th className="py-3 px-4 text-center">Date</th>
-//                 <th className="py-3 px-4 text-center">Action</th>
-//               </tr>
-//             </thead>
-
-//             <tbody className="text-gray-700">
-//               {categories.map((cat) => (
-//                 <tr
-//                   key={cat.id}
-//                   className="border-t hover:bg-gray-50 transition"
-//                 >
-//                   <td className="py-3 px-4">
-//                     <img
-//                       src={cat.image}
-//                       alt={cat.name}
-//                       className="w-12 h-12 rounded-lg object-cover border"
-//                     />
-//                   </td>
-//                   <td className="py-3 px-4 font-medium">{cat.name}</td>
-//                   <td className="py-3 px-4 text-center">{cat.quantity}</td>
-//                   <td className="py-3 px-4 text-center text-green-600 font-semibold">
-//                     ${cat.sale.toLocaleString()}
-//                   </td>
-//                   <td className="py-3 px-4 text-center">{cat.date}</td>
-//                   <td className="py-3 px-4 text-center">
-//                     <div className="flex justify-center space-x-3">
-//                       <button
-//                         className="text-blue-600 hover:text-blue-800 transition"
-//                         title="View"
-//                       >
-//                         <FiEye size={18} />
-//                       </button>
-//                       <button
-//                         className="text-yellow-500 hover:text-yellow-700 transition"
-//                         title="Edit"
-//                       >
-//                         <FiEdit size={18} />
-//                       </button>
-//                       <button
-//                         onClick={() => handleDelete(cat.id)}
-//                         className="text-red-600 hover:text-red-800 transition"
-//                         title="Delete"
-//                       >
-//                         <FiTrash2 size={18} />
-//                       </button>
-//                     </div>
-//                   </td>
-//                 </tr>
-//               ))}
-
-//               {categories.length === 0 && (
-//                 <tr>
-//                   <td
-//                     colSpan={6}
-//                     className="text-center py-6 text-gray-500 italic"
-//                   >
-//                     No categories found.
-//                   </td>
-//                 </tr>
-//               )}
-//             </tbody>
-//           </table>
-//         </div>
-
-//         {/* Mobile Card View */}
-//         <div className="md:hidden space-y-4">
-//           {categories.map((cat) => (
-//             <div
-//               key={cat.id}
-//               className="bg-gray-100 rounded-xl p-4 shadow-sm flex items-center justify-between"
-//             >
-//               <div className="flex items-center space-x-3">
-//                 <img
-//                   src={cat.image}
-//                   alt={cat.name}
-//                   className="w-14 h-14 object-cover rounded-lg border"
-//                 />
-//                 <div>
-//                   <h3 className="font-semibold text-gray-800 text-sm">
-//                     {cat.name}
-//                   </h3>
-//                   <p className="text-xs text-gray-500">
-//                     Qty: {cat.quantity} • ${cat.sale}
-//                   </p>
-//                   <p className="text-xs text-gray-400">{cat.date}</p>
-//                 </div>
-//               </div>
-
-//               <div className="flex flex-col space-y-2">
-//                 <FiEye
-//                   className="text-blue-600 cursor-pointer"
-//                   title="View"
-//                 />
-//                 <FiEdit
-//                   className="text-yellow-500 cursor-pointer"
-//                   title="Edit"
-//                 />
-//                 <FiTrash2
-//                   onClick={() => handleDelete(cat.id)}
-//                   className="text-red-600 cursor-pointer"
-//                   title="Delete"
-//                 />
-//               </div>
-//             </div>
-//           ))}
-
-//           {categories.length === 0 && (
-//             <p className="text-center text-gray-500 italic">
-//               No categories found.
-//             </p>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-
 "use client";
 
-import { useState } from "react";
-import { FiEdit, FiTrash2, FiEye, FiPlus, FiSearch, FiFilter } from "react-icons/fi";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import {
+  FiEdit,
+  FiTrash2,
+  FiEye,
+  FiPlus,
+  FiSearch,
+  FiFilter,
+} from "react-icons/fi";
 import Link from "next/link";
 
 type Category = {
-  id: number;
-  image: string;
+  _id: string;
   name: string;
-  quantity: number;
-  sale: number;
-  date: string;
+  description?: string;
+  image: string;
+  createdAt?: string;
 };
 
 export default function CategoryListPage() {
-  const [categories, setCategories] = useState<Category[]>([
-    {
-      id: 1,
-      image: "/electronics.png",
-      name: "Electronics",
-      quantity: 120,
-      sale: 4500,
-      date: "2025-10-10",
-    },
-    {
-      id: 2,
-      image: "/clothes.jpg",
-      name: "Clothes",
-      quantity: 300,
-      sale: 7200,
-      date: "2025-10-12",
-    },
-    {
-      id: 3,
-      image: "/home.jpg",
-      name: "Home & Kitchen",
-      quantity: 150,
-      sale: 5800,
-      date: "2025-10-13",
-    },
-  ]);
-
+  const [categories, setCategories] = useState<Category[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("All");
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editCategory, setEditCategory] = useState<Category | null>(null);
 
-  const handleDelete = (id: number) => {
-    setCategories(categories.filter((cat) => cat.id !== id));
+  //  Fetch Categories on Mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:7001/api/web/v1/categories"
+        );
+        if (response.data?.data) {
+          setCategories(response.data.data);
+        } else {
+          console.warn("No data found in response:", response);
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+        alert("Failed to fetch categories — please check your backend connection");
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // Delete Category
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this category?")) return;
+    setLoadingId(id);
+
+    try {
+      const response = await axios.delete(
+        `http://localhost:7001/api/web/v1/categories/${id}`
+      );
+
+      if (response.status === 200) {
+        setCategories((prev) => prev.filter((cat) => cat._id !== id));
+        alert(response.data.message || "Category deleted successfully ✅");
+      }
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      alert("Network error — please check your backend");
+    } finally {
+      setLoadingId(null);
+    }
   };
 
+  // Open Edit Modal
+  const openEditModal = (category: Category) => {
+    setEditCategory(category);
+    setIsEditing(true);
+  };
+
+  // Update Category
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editCategory) return;
+
+    try {
+      const response = await axios.put(
+        `http://localhost:7001/api/web/v1/categories/${editCategory._id}`,
+        editCategory
+      );
+
+      if (response.status === 200) {
+        alert(response.data.message || "Category updated successfully ✅");
+        setCategories((prev) =>
+          prev.map((cat) =>
+            cat._id === editCategory._id ? editCategory : cat
+          )
+        );
+        setIsEditing(false);
+      }
+    } catch (error) {
+      console.error("Error updating category:", error);
+      alert("Failed to update category ❌");
+    }
+  };
+
+  // Filtered Categories
   const filteredCategories = categories.filter(
     (cat) =>
-      cat.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      cat.name?.toLowerCase().includes(searchTerm.toLowerCase()) &&
       (filterType === "All" || cat.name === filterType)
   );
+
+  // Format Date
+  const formatDate = (date?: string) => {
+    if (!date) return "—";
+    return new Date(date).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center">
       <div className="w-full max-w-7xl bg-white rounded-2xl shadow-lg p-6 md:p-10">
-        {/* Header Section */}
+        {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">Categories</h2>
@@ -273,9 +157,11 @@ export default function CategoryListPage() {
             className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
           >
             <option value="All">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Clothes">Clothes</option>
-            <option value="Home & Kitchen">Home & Kitchen</option>
+            {categories.map((cat) => (
+              <option key={cat._id} value={cat.name}>
+                {cat.name}
+              </option>
+            ))}
           </select>
 
           <button className="flex items-center justify-center px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">
@@ -283,110 +169,115 @@ export default function CategoryListPage() {
           </button>
         </div>
 
-        {/* Table for large screens */}
-        <div className="hidden lg:block overflow-x-auto">
+        {/* Table */}
+        <div className="overflow-x-auto">
           <table className="w-full border border-gray-200 rounded-lg text-sm md:text-base">
             <thead className="bg-blue-600 text-white uppercase">
               <tr>
-                <th className="py-3 px-4 text-left">Category Image</th>
-                <th className="py-3 px-4 text-left">Category Name</th>
-                <th className="py-3 px-4 text-center">Quantity</th>
-                <th className="py-3 px-4 text-center">Sale ($)</th>
-                <th className="py-3 px-4 text-center">Date</th>
-                <th className="py-3 px-4 text-center">Action</th>
+                <th className="py-3 px-4 text-left">Image</th>
+                <th className="py-3 px-4 text-left">Name</th>
+                <th className="py-3 px-4 text-left">Description</th>
+                <th className="py-3 px-4 text-center">Created At</th>
+                <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
-
             <tbody className="text-gray-700 divide-y divide-gray-200">
               {filteredCategories.map((cat) => (
-                <tr
-                  key={cat.id}
-                  className="hover:bg-gray-50 transition-colors duration-200"
-                >
+                <tr key={cat._id} className="hover:bg-gray-50 transition">
                   <td className="py-3 px-4">
                     <img
-                      src={cat.image}
+                       src={`https://d16rjkce63f6ku.cloudfront.net/${cat.image}`}
                       alt={cat.name}
                       className="w-12 h-12 rounded-lg object-cover border"
                     />
                   </td>
                   <td className="py-3 px-4 font-medium">{cat.name}</td>
-                  <td className="py-3 px-4 text-center">{cat.quantity}</td>
-                  <td className="py-3 px-4 text-center text-green-600 font-semibold">
-                    ${cat.sale.toLocaleString()}
+                  <td className="py-3 px-4">{cat.description || "—"}</td>
+                  <td className="py-3 px-4 text-center">
+                    {formatDate(cat.createdAt)}
                   </td>
-                  <td className="py-3 px-4 text-center">{cat.date}</td>
                   <td className="py-3 px-4 text-center space-x-3">
-                    <button className="text-blue-600 hover:text-blue-800 transition">
+                    <button className="text-blue-600 hover:text-blue-800">
                       <FiEye size={18} />
                     </button>
-                    <button className="text-yellow-500 hover:text-yellow-700 transition">
+                    <button
+                      onClick={() => openEditModal(cat)}
+                      className="text-yellow-500 hover:text-yellow-700"
+                    >
                       <FiEdit size={18} />
                     </button>
                     <button
-                      onClick={() => handleDelete(cat.id)}
-                      className="text-red-600 hover:text-red-800 transition"
+                      onClick={() => handleDelete(cat._id)}
+                      className="text-red-600 hover:text-red-800 disabled:opacity-50"
+                      disabled={loadingId === cat._id}
                     >
-                      <FiTrash2 size={18} />
+                      {loadingId === cat._id ? "Deleting..." : <FiTrash2 size={18} />}
                     </button>
                   </td>
                 </tr>
               ))}
-
-              {filteredCategories.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="text-center py-6 text-gray-500 italic"
-                  >
-                    No categories found.
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
-
-        {/* Card layout for mobile */}
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:hidden">
-          {filteredCategories.map((cat) => (
-            <div
-              key={cat.id}
-              className="bg-gray-100 rounded-xl shadow-sm hover:shadow-md transition p-4 flex flex-col h-full"
-            >
-              <div className="flex items-center space-x-4 mb-4">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="w-16 h-16 object-cover rounded-lg border"
-                />
-                <div>
-                  <h3 className="font-semibold text-gray-800">{cat.name}</h3>
-                  <p className="text-sm text-gray-500">
-                    Qty: {cat.quantity} • ${cat.sale}
-                  </p>
-                  <p className="text-xs text-gray-400">{cat.date}</p>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 mt-auto">
-                <FiEye className="text-blue-600 cursor-pointer" />
-                <FiEdit className="text-yellow-500 cursor-pointer" />
-                <FiTrash2
-                  onClick={() => handleDelete(cat.id)}
-                  className="text-red-600 cursor-pointer"
-                />
-              </div>
-            </div>
-          ))}
-
-          {filteredCategories.length === 0 && (
-            <p className="text-center text-gray-500 italic col-span-full">
-              No categories found.
-            </p>
-          )}
-        </div>
       </div>
+
+      {/* Edit Modal */}
+      {isEditing && editCategory && (
+        <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
+          <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-lg">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">
+              ✏️ Edit Category
+            </h3>
+            <form onSubmit={handleUpdate} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-600 mb-1">
+                  Category Name
+                </label>
+                <input
+                  type="text"
+                  value={editCategory.name}
+                  onChange={(e) =>
+                    setEditCategory({ ...editCategory, name: e.target.value })
+                  }
+                  className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-black"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-600 mb-1">
+                  Description
+                </label>
+                <textarea
+                  value={editCategory.description || ""}
+                  onChange={(e) =>
+                    setEditCategory({
+                      ...editCategory,
+                      description: e.target.value,
+                    })
+                  }
+                  className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-black"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-black"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

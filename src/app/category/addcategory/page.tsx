@@ -1,144 +1,190 @@
-// 'use client';
-
-// import { useState } from 'react';
-// import { useRouter } from 'next/navigation';
-// import { FiArrowLeft, FiUpload } from 'react-icons/fi';
-
-// export default function AddCategoryPage() {
-//   const router = useRouter();
-//   const [formData, setFormData] = useState({
-//     name: '',
-//     description: '',
-//     image: '',
-//   });
-
-//   const handleChange = (
-//     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-//   ) => {
-//     const { name, value } = e.target;
-//     setFormData((prev) => ({ ...prev, [name]: value }));
-//   };
-
-//   const handleSubmit = (e: React.FormEvent) => {
-//     e.preventDefault();
-//     console.log('New Category:', formData);
-//     router.push('/categories'); // redirect back to list
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gray-50 p-6">
-//       <div className="max-w-2xl mx-auto bg-white rounded-xl shadow p-6">
-//         <button
-//           onClick={() => router.back()}
-//           className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-4 cursor-pointer"
-//         >
-//           <FiArrowLeft className="mr-2 h-4 w-4" /> Back
-//         </button>
-
-//         <h1 className="text-2xl font-bold text-gray-900 mb-6">
-//           Add New Category
-//         </h1>
-
-//         <form onSubmit={handleSubmit} className="space-y-5 text-blue-600">
-//           {/* Name */}
-//           <div>
-//             <label className="block text-sm font-medium text-gray-700">
-//               Category Name
-//             </label>
-//             <input
-//               type="text"
-//               name="name"
-//               value={formData.name}
-//               onChange={handleChange}
-//               required
-//               placeholder="Enter category name"
-//               className="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-//             />
-//           </div>
-
-//           {/* Description */}
-//           <div>
-//             <label className="block text-sm font-medium text-gray-700">
-//               Description
-//             </label>
-//             <textarea
-//               name="description"
-//               value={formData.description}
-//               onChange={handleChange}
-//               required
-//               placeholder="Write a short description..."
-//               rows={3}
-//               className="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-//             />
-//           </div>
-
-//           {/* Image URL */}
-//           <div>
-//             <label className="block text-sm font-medium text-gray-700">
-//               Image URL
-//             </label>
-//             <div className="flex items-center gap-2">
-//               <input
-//                 type="text"
-//                 name="image"
-//                 value={formData.image}
-//                 onChange={handleChange}
-//                 placeholder="Paste image URL"
-//                 className="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-//               />
-//               <FiUpload className="text-gray-400 h-5 w-5" />
-//             </div>
-//           </div>
-
-//           {/* Preview */}
-//           {formData.image && (
-//             <div className="mt-4">
-//               <p className="text-sm text-gray-600 mb-2">Preview:</p>
-//               <img
-//                 src={formData.image}
-//                 alt="Preview"
-//                 className="w-32 h-32 object-cover rounded-lg border"
-//               />
-//             </div>
-//           )}
-
-//           {/* Submit Button */}
-//           <div className="flex justify-end">
-//             <button
-//               type="submit"
-//               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-sm text-sm font-medium transition cursor-pointer"
-//             >
-//               Save Category
-//             </button>
-//           </div>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// }
-
-
 "use client";
 
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { LuCloudUpload } from "react-icons/lu";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 
 export default function AddCategoryPage() {
   const [categoryName, setCategoryName] = useState("");
+  const [description, setDescription] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [photo, setPhoto] = useState<any>(null);
+  const router = useRouter();
 
+  //  Handle image select and preview
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setImagePreview(imageUrl);
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Helper to find key/url in many possible shapes returned by server
+  const extractImageKey = (data: any): string | null => {
+    if (!data) return null;
+    // common shapes
+    if (typeof data === "string") return data; // sometimes backend returns direct url string
+    if (data.key) return data.key;
+    if (data.url) return data.url;
+    if (data.location) return data.location;
+    if (data.path) return data.path;
+
+    // nested shapes: { data: { key: ... } } or { result: { key: ... } }
+    if (data.data) {
+      if (typeof data.data === "string") return data.data;
+      if (data.data.key) return data.data.key;
+      if (data.data.url) return data.data.url;
+      if (data.data.location) return data.data.location;
+    }
+    if (data.result) {
+      if (data.result.key) return data.result.key;
+      if (data.result.url) return data.result.url;
+    }
+
+    return null;
+  };
+
+  // 🔹 Upload image to backend & store result in photo state
+  const uploadImageToServer = async (): Promise<string | null> => {
+    if (!imageFile) return null;
+
+    try {
+      const formData = new FormData();
+      // NOTE: field name must match backend expectation. Common names: "file", "image", "categoryImage"
+      // If your backend expects "file" change below to formData.append("file", imageFile)
+      formData.append("categoryImage", imageFile);
+
+      console.debug("Uploading image to backend...", { fileName: imageFile.name });
+
+      const res = await axios.post(
+        // change this URL if your backend has a different upload route
+        "http://localhost:7001/api/web/v1/files/upload/categoryImage",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.debug("Upload response (raw):", res);
+      console.debug("Upload response.data:", res.data);
+
+      // store entire response for UI / debugging
+      setPhoto(res.data);
+
+      // try to extract key/url from response
+      const key = extractImageKey(res.data);
+
+      if (!key) {
+        // If backend responded success but didn't return expected fields,
+        // show the full response in UI so you can adjust extractImageKey.
+        console.error("Upload succeeded but no key/url found in response:", res.data);
+        setMessage({
+          type: "error",
+          text: "Upload returned unexpected response. Check console logs for details.",
+        });
+        return null;
+      }
+
+      // If key looks like a relative path, convert to proper path if needed (optional)
+      return key;
+    } catch (err: any) {
+      // Detailed logging to help debug
+      console.error("Image upload failed (caught):", err);
+
+      // Prefer backend message if available
+      const serverData = err?.response?.data;
+      const status = err?.response?.status;
+
+      if (serverData) {
+        console.error("Server response body:", serverData);
+        // Try to read server message
+        const serverMsg = serverData.message || serverData.error || JSON.stringify(serverData);
+        setMessage({
+          type: "error",
+          text: `Image upload failed: ${serverMsg} (status ${status})`,
+        });
+      } else if (err.message) {
+        setMessage({ type: "error", text: `Image upload failed: ${err.message}` });
+      } else {
+        setMessage({ type: "error", text: "Image upload failed: unknown error" });
+      }
+
+      return null;
+    }
+  };
+
+  // 🔹 Submit category form
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Category Added:", { categoryName, imagePreview });
+
+    if (!categoryName || !description || !imageFile) {
+      setMessage({ type: "error", text: "Please fill all required fields." });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setMessage(null);
+
+    try {
+      // 1️⃣ Upload image and get key
+      const imageKey = await uploadImageToServer();
+
+      if (!imageKey) {
+        // uploadImageToServer already set a helpful message and console logs.
+        // Stop further processing.
+        throw new Error("Image upload did not return a usable key/url.");
+      }
+
+      console.debug("Using imageKey for category:", imageKey);
+
+      // 2️⃣ Save category data (JSON body)
+      const categoryData = {
+        name: categoryName,
+        description,
+        image: imageKey, // Use uploaded image key or URL returned by upload endpoint
+      };
+
+      const response = await axios.post(
+        "http://localhost:7001/api/web/v1/categories",
+        categoryData
+      );
+
+      console.debug("Category create response:", response.data);
+
+      setMessage({
+        type: "success",
+        text: response.data?.message || "Category added successfully!",
+      });
+
+      // Reset form
+      setCategoryName("");
+      setDescription("");
+      setImageFile(null);
+      setImagePreview(null);
+      setPhoto(null);
+
+      // Redirect after success
+      setTimeout(() => router.push("/category/listcategory"), 1000);
+    } catch (error: any) {
+      // If upload failed earlier, message already set. In other cases, set a helpful message.
+      if (!message) {
+        console.error("Error adding category:", error);
+        setMessage({
+          type: "error",
+          text: error?.response?.data?.message || error?.message || "Failed to add category.",
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -149,9 +195,18 @@ export default function AddCategoryPage() {
         transition={{ duration: 0.4 }}
         className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-3xl"
       >
-        <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-          🏷️ Add New Category
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">🏷️ Add New Category</h1>
+
+        {/* ✅ Success / Error Message */}
+        {message && (
+          <div
+            className={`mb-4 text-center rounded-lg px-4 py-2 font-medium ${
+              message.type === "success" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+            }`}
+          >
+            {message.text}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Category Name */}
@@ -165,8 +220,25 @@ export default function AddCategoryPage() {
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
                 required
-                placeholder="Category name"
+                placeholder="Enter category name"
                 className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none text-black"
+              />
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="grid md:grid-cols-4 items-start gap-4">
+            <label className="font-medium text-gray-700 md:col-span-1 flex items-center">
+              Description <span className="text-red-500 ml-1">*</span>
+            </label>
+            <div className="md:col-span-3">
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={4}
+                required
+                placeholder="Enter category description"
+                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none text-black resize-none"
               />
             </div>
           </div>
@@ -174,7 +246,7 @@ export default function AddCategoryPage() {
           {/* Image Upload */}
           <div className="grid md:grid-cols-4 items-start gap-4">
             <label className="font-medium text-gray-700 md:col-span-1 flex items-center">
-              Upload images <span className="text-red-500 ml-1">*</span>
+              Upload image <span className="text-red-500 ml-1">*</span>
             </label>
             <div className="md:col-span-3">
               <label
@@ -182,38 +254,42 @@ export default function AddCategoryPage() {
                 className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 transition"
               >
                 {imagePreview ? (
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="h-full w-full object-cover rounded-lg"
-                  />
+                  <img src={imagePreview} alt="Preview" className="h-full w-full object-cover rounded-lg" />
                 ) : (
                   <div className="flex flex-col items-center justify-center text-center">
                     <LuCloudUpload className="w-10 h-10 text-blue-500 mb-2" />
                     <p className="text-gray-500">
-                      Drop your images here or select{" "}
-                      <span className="text-blue-600 font-medium">click to browse</span>
+                      Drop your image here or <span className="text-blue-600 font-medium">click to browse</span>
                     </p>
                   </div>
                 )}
-                <input
-                  id="image-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                />
+                <input id="image-upload" type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
               </label>
+
+              {/* ✅ Show uploaded photo data */}
+              {photo && (
+                <div className="mt-3 text-sm text-gray-600">
+                  <p>
+                    <strong>Upload response (preview):</strong>
+                  </p>
+                  <pre className="bg-gray-100 p-2 rounded text-xs overflow-auto max-h-40">
+                    {JSON.stringify(photo, null, 2)}
+                  </pre>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Submit */}
+          {/* Save Button */}
           <div className="flex justify-end">
             <button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium shadow transition cursor-pointer"
+              disabled={isSubmitting}
+              className={`px-6 py-2.5 rounded-lg font-medium shadow transition cursor-pointer ${
+                isSubmitting ? "bg-blue-400 text-white cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"
+              }`}
             >
-              Save Category
+              {isSubmitting ? "Saving..." : "Save Category"}
             </button>
           </div>
         </form>
