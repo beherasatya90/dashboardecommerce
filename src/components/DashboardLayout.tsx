@@ -4,6 +4,7 @@ import { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
+import Cookies from 'js-cookie';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -18,7 +19,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const token = localStorage.getItem('auth_token');
+    // const token = localStorage.getItem('auth_token');
+    const token = Cookies.get("EMP_authToken")
 
     // If on auth page but already logged in, go to dashboard
     if (isAuthPage && token) {
