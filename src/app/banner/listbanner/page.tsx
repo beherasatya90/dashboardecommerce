@@ -1,207 +1,90 @@
-// "use client";
-
-// import { useState } from "react";
-// import { FiEye, FiEdit, FiTrash2 } from "react-icons/fi";
-
-// type Banner = {
-//   id: number;
-//   image: string;
-//   title: string;
-//   description: string;
-//   date: string;
-// };
-
-// export default function BannerListPage() {
-//   const [banners, setBanners] = useState<Banner[]>([
-//     {
-//       id: 1,
-//       image: "/banner1.jpg",
-//       title: "Big Summer Sale",
-//       description: "Get up to 50% off on electronics and more.",
-//       date: "2025-10-10",
-//     },
-//     {
-//       id: 2,
-//       image: "/banner2.jpg",
-//       title: "Winter Collection",
-//       description: "Stay warm with our latest fashion lineup.",
-//       date: "2025-10-12",
-//     },
-//     {
-//       id: 3,
-//       image: "/banner3.jpg",
-//       title: "Home Essentials",
-//       description: "Exclusive discounts on home and kitchen products.",
-//       date: "2025-10-14",
-//     },
-//   ]);
-
-//   const handleDelete = (id: number) => {
-//     setBanners((prev) => prev.filter((banner) => banner.id !== id));
-//   };
-
-//   return (
-//     <main className="min-h-screen bg-gray-50 flex items-center justify-center py-8 px-4">
-//       <div className="w-full max-w-7xl bg-white rounded-2xl shadow-md p-6 md:p-10">
-//         <h2 className="text-2xl font-bold text-center text-gray-800 mb-8">
-//           🖼️ Banner List
-//         </h2>
-
-//         {/* Table view for large screens */}
-//         <div className="hidden lg:block">
-//           <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
-//             <thead className="bg-blue-600 text-white text-sm uppercase">
-//               <tr>
-//                 <th className="py-3 px-4 text-left">Image</th>
-//                 <th className="py-3 px-4 text-left">Title</th>
-//                 <th className="py-3 px-4 text-left">Description</th>
-//                 <th className="py-3 px-4 text-center">Date</th>
-//                 <th className="py-3 px-4 text-center">Actions</th>
-//               </tr>
-//             </thead>
-//             <tbody className="text-gray-700 divide-y divide-gray-200">
-//               {banners.map((banner) => (
-//                 <tr
-//                   key={banner.id}
-//                   className="hover:bg-gray-50 transition-colors duration-200"
-//                 >
-//                   <td className="py-3 px-4">
-//                     <img
-//                       src={banner.image}
-//                       alt={banner.title}
-//                       className="w-16 h-16 object-cover rounded-lg border"
-//                     />
-//                   </td>
-//                   <td className="py-3 px-4 font-semibold">{banner.title}</td>
-//                   <td className="py-3 px-4">{banner.description}</td>
-//                   <td className="py-3 px-4 text-center">{banner.date}</td>
-//                   <td className="py-3 px-4 text-center space-x-3">
-//                     <button className="text-gray-600 hover:text-blue-600 transition">
-//                       <FiEye size={18} />
-//                     </button>
-//                     <button className="text-gray-600 hover:text-yellow-600 transition">
-//                       <FiEdit size={18} />
-//                     </button>
-//                     <button
-//                       onClick={() => handleDelete(banner.id)}
-//                       className="text-gray-600 hover:text-red-600 transition"
-//                     >
-//                       <FiTrash2 size={18} />
-//                     </button>
-//                   </td>
-//                 </tr>
-//               ))}
-
-//               {banners.length === 0 && (
-//                 <tr>
-//                   <td
-//                     colSpan={5}
-//                     className="text-center py-6 text-gray-500 italic"
-//                   >
-//                     No banners found.
-//                   </td>
-//                 </tr>
-//               )}
-//             </tbody>
-//           </table>
-//         </div>
-
-//         {/* Responsive grid / card view for mobile & tablets */}
-//         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:hidden">
-//           {banners.map((banner) => (
-//             <div
-//               key={banner.id}
-//               className="bg-gray-100 rounded-xl shadow-sm hover:shadow-md transition p-4 flex flex-col h-full"
-//             >
-//               <img
-//                 src={banner.image}
-//                 alt={banner.title}
-//                 className="w-full h-40 object-cover rounded-lg mb-4"
-//               />
-//               <h3 className="font-bold text-gray-800 text-lg mb-1">
-//                 {banner.title}
-//               </h3>
-//               <p className="text-gray-600 text-sm mb-2 line-clamp-2">
-//                 {banner.description}
-//               </p>
-//               <p className="text-gray-500 text-xs mb-3">📅 {banner.date}</p>
-
-//               <div className="flex justify-end gap-4 mt-auto">
-//                 <button className="text-gray-600 hover:text-blue-600 transition">
-//                   <FiEye size={18} />
-//                 </button>
-//                 <button className="text-gray-600 hover:text-yellow-600 transition">
-//                   <FiEdit size={18} />
-//                 </button>
-//                 <button
-//                   onClick={() => handleDelete(banner.id)}
-//                   className="text-gray-600 hover:text-red-600 transition"
-//                 >
-//                   <FiTrash2 size={18} />
-//                 </button>
-//               </div>
-//             </div>
-//           ))}
-
-//           {banners.length === 0 && (
-//             <p className="text-center text-gray-500 italic col-span-full">
-//               No banners found.
-//             </p>
-//           )}
-//         </div>
-//       </div>
-//     </main>
-//   );
-// }
-
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiEye, FiEdit, FiTrash2, FiFilter, FiSearch, FiPlus } from "react-icons/fi";
 import Link from "next/link";
+import { getBanners, deleteBanner, CLOUDFRONT_URL } from "@/api";
 
 type Banner = {
-  id: number;
-  image: string;
+  _id: string;
+  imageUrl: string;
   title: string;
-  description: string;
-  date: string;
-  category: string;
+  text?: string;
+  bannerLink?: string;
+  textLink?: string;
+  textPosition?: string;
+  isActive?: boolean;
+  createdAt?: string;
 };
 
 export default function BannerListPage() {
-  const [banners, setBanners] = useState<Banner[]>([
-    {
-      id: 1,
-      image: "/banner1.jpg",
-      title: "Big Summer Sale",
-      description: "Up to 50% off on all electronics and fashion items.",
-      date: "2025-10-10",
-      category: "Electronics",
-    },
-    {
-      id: 2,
-      image: "/banner2.jpg",
-      title: "Winter Collection",
-      description: "Stay warm and stylish this winter.",
-      date: "2025-10-14",
-      category: "Fashion",
-    },
-  ]);
-
+  const [banners, setBanners] = useState<Banner[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  // Fetch banners on mount
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        setLoading(true);
+        const response = await getBanners();
+        if (response?.data) {
+          setBanners(response.data);
+        }
+      } catch (error) {
+        console.error("Error fetching banners:", error);
+        alert("Failed to fetch banners. Please check your connection.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBanners();
+  }, []);
 
   const filtered = banners.filter(
     (b) =>
-      b.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      (categoryFilter === "All" || b.category === categoryFilter)
+      b.title?.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      (categoryFilter === "All" || (categoryFilter === "Active" ? b.isActive : !b.isActive))
   );
 
-  const handleDelete = (id: number) => {
-    setBanners((prev) => prev.filter((b) => b.id !== id));
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this banner?")) return;
+    
+    setLoadingId(id);
+    try {
+      const response = await deleteBanner(id);
+      if (response) {
+        setBanners((prev) => prev.filter((b) => b._id !== id));
+        alert("Banner deleted successfully ✅");
+      }
+    } catch (error) {
+      console.error("Error deleting banner:", error);
+      alert("Failed to delete banner ❌");
+    } finally {
+      setLoadingId(null);
+    }
   };
+
+  const formatDate = (date?: string) => {
+    if (!date) return "—";
+    return new Date(date).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-gray-50 flex justify-center items-center py-8 px-4">
+        <div className="text-center">
+          <div className="text-gray-500 text-lg">Loading banners...</div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 flex justify-center items-start py-8 px-4">
@@ -238,10 +121,9 @@ export default function BannerListPage() {
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-gray-700"
           >
-            <option value="All">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Fashion">Fashion</option>
-            <option value="Home & Kitchen">Home & Kitchen</option>
+            <option value="All">All</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
           </select>
 
           <button className="flex items-center justify-center px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">
@@ -256,27 +138,39 @@ export default function BannerListPage() {
               <tr>
                 <th className="py-3 px-4 text-left">Image</th>
                 <th className="py-3 px-4 text-left">Title</th>
-                <th className="py-3 px-4 text-left">Description</th>
-                <th className="py-3 px-4 text-center">Category</th>
+                <th className="py-3 px-4 text-left">Text</th>
+                <th className="py-3 px-4 text-center">Status</th>
                 <th className="py-3 px-4 text-center">Date</th>
                 <th className="py-3 px-4 text-center">Action</th>
               </tr>
             </thead>
             <tbody className="text-gray-700 divide-y divide-gray-200">
               {filtered.map((b) => (
-                <tr key={b.id} className="hover:bg-gray-50">
+                <tr key={b._id} className="hover:bg-gray-50">
                   <td className="py-3 px-4">
-                    <img src={b.image} alt={b.title} className="w-16 h-16 object-cover rounded-lg" />
+                    <img 
+                      src={`${CLOUDFRONT_URL}/${b.imageUrl}`}
+                      alt={b.title} 
+                      className="w-16 h-16 object-cover rounded-lg" 
+                    />
                   </td>
                   <td className="py-3 px-4 font-medium">{b.title}</td>
-                  <td className="py-3 px-4">{b.description}</td>
-                  <td className="py-3 px-4 text-center">{b.category}</td>
-                  <td className="py-3 px-4 text-center">{b.date}</td>
+                  <td className="py-3 px-4">{b.text || "—"}</td>
+                  <td className="py-3 px-4 text-center">{b.isActive ? "Active" : "Inactive"}</td>
+                  <td className="py-3 px-4 text-center">{formatDate(b.createdAt)}</td>
                   <td className="py-3 px-4 text-center space-x-3">
-                    <button className="text-blue-600 hover:text-blue-800"><FiEye /></button>
-                    <button className="text-yellow-500 hover:text-yellow-700"><FiEdit /></button>
-                    <button onClick={() => handleDelete(b.id)} className="text-red-500 hover:text-red-700">
-                      <FiTrash2 />
+                    <button className="text-blue-600 hover:text-blue-800">
+                      <FiEye />
+                    </button>
+                    <button className="text-yellow-500 hover:text-yellow-700">
+                      <FiEdit />
+                    </button>
+                    <button 
+                      onClick={() => handleDelete(b._id)} 
+                      disabled={loadingId === b._id}
+                      className="text-red-500 hover:text-red-700 disabled:opacity-50"
+                    >
+                      {loadingId === b._id ? "..." : <FiTrash2 />}
                     </button>
                   </td>
                 </tr>
@@ -284,7 +178,7 @@ export default function BannerListPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-5 text-center text-gray-500 italic">
-                    No banners found
+                    {banners.length === 0 ? "No banners found" : "No banners match your search"}
                   </td>
                 </tr>
               )}
@@ -295,23 +189,32 @@ export default function BannerListPage() {
         {/* Card layout (Mobile) */}
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:hidden">
           {filtered.map((b) => (
-            <div key={b.id} className="bg-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
-              <img src={b.image} alt={b.title} className="w-full h-40 object-cover rounded-lg mb-3" />
+            <div key={b._id} className="bg-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+              <img 
+                src={`${CLOUDFRONT_URL}/${b.imageUrl}`}
+                alt={b.title} 
+                className="w-full h-40 object-cover rounded-lg mb-3" 
+              />
               <h3 className="font-semibold text-lg text-gray-800 mb-1">{b.title}</h3>
-              <p className="text-sm text-gray-600 mb-2 line-clamp-2">{b.description}</p>
+              <p className="text-sm text-gray-600 mb-2 line-clamp-2">{b.text || "—"}</p>
               <p className="text-xs text-gray-500 mb-3">
-                🏷 {b.category} • 📅 {b.date}
+                {b.isActive ? "✅ Active" : "❌ Inactive"} • 📅 {formatDate(b.createdAt)}
               </p>
               <div className="flex justify-end gap-3">
-                <FiEye className="text-blue-600" />
-                <FiEdit className="text-yellow-600" />
+                <FiEye className="text-blue-600 cursor-pointer" />
+                <FiEdit className="text-yellow-600 cursor-pointer" />
                 <FiTrash2
-                  onClick={() => handleDelete(b.id)}
+                  onClick={() => handleDelete(b._id)}
                   className="text-red-600 cursor-pointer"
                 />
               </div>
             </div>
           ))}
+          {filtered.length === 0 && (
+            <p className="text-center text-gray-500 italic col-span-full">
+              {banners.length === 0 ? "No banners found" : "No banners match your search"}
+            </p>
+          )}
         </div>
       </div>
     </main>

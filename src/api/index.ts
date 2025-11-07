@@ -2,6 +2,7 @@
 export * from "./category";
 export * from "./product";
 export * from "./banner";
+export * from "./about";
 export { default as apiClient } from "./axios";
 
 // Export config variables for easy access

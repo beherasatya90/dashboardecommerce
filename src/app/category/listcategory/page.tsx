@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import axios from "axios";
 import {
   FiEdit,
   FiTrash2,
@@ -11,6 +10,7 @@ import {
   FiFilter,
 } from "react-icons/fi";
 import Link from "next/link";
+import { getCategories, deleteCategory, updateCategory, CLOUDFRONT_URL } from "@/api";
 
 type Category = {
   _id: string;
@@ -25,24 +25,24 @@ export default function CategoryListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("All");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editCategory, setEditCategory] = useState<Category | null>(null);
 
-  //  Fetch Categories on Mount
+  // Fetch Categories on Mount
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:7001/api/web/v1/categories"
-        );
-        if (response.data?.data) {
-          setCategories(response.data.data);
-        } else {
-          console.warn("No data found in response:", response);
+        setLoading(true);
+        const response = await getCategories();
+        if (response?.data) {
+          setCategories(response.data);
         }
       } catch (error) {
         console.error("Error fetching categories:", error);
         alert("Failed to fetch categories — please check your backend connection");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -55,17 +55,12 @@ export default function CategoryListPage() {
     setLoadingId(id);
 
     try {
-      const response = await axios.delete(
-        `http://localhost:7001/api/web/v1/categories/${id}`
-      );
-
-      if (response.status === 200) {
-        setCategories((prev) => prev.filter((cat) => cat._id !== id));
-        alert(response.data.message || "Category deleted successfully ✅");
-      }
+      await deleteCategory(id);
+      setCategories((prev) => prev.filter((cat) => cat._id !== id));
+      alert("Category deleted successfully ✅");
     } catch (error) {
       console.error("Error deleting category:", error);
-      alert("Network error — please check your backend");
+      alert("Failed to delete category ❌");
     } finally {
       setLoadingId(null);
     }
@@ -73,7 +68,7 @@ export default function CategoryListPage() {
 
   // Open Edit Modal
   const openEditModal = (category: Category) => {
-    setEditCategory(category);
+    setEditCategory({ ...category });
     setIsEditing(true);
   };
 
@@ -83,13 +78,13 @@ export default function CategoryListPage() {
     if (!editCategory) return;
 
     try {
-      const response = await axios.put(
-        `http://localhost:7001/api/web/v1/categories/${editCategory._id}`,
-        editCategory
-      );
+      const response = await updateCategory(editCategory._id, {
+        name: editCategory.name,
+        description: editCategory.description,
+      });
 
-      if (response.status === 200) {
-        alert(response.data.message || "Category updated successfully ✅");
+      if (response) {
+        alert("Category updated successfully ✅");
         setCategories((prev) =>
           prev.map((cat) =>
             cat._id === editCategory._id ? editCategory : cat
@@ -118,6 +113,14 @@ export default function CategoryListPage() {
       timeStyle: "short",
     });
   };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center items-center">
+        <div className="text-gray-500 text-lg">Loading categories...</div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center">
@@ -186,7 +189,7 @@ export default function CategoryListPage() {
                 <tr key={cat._id} className="hover:bg-gray-50 transition">
                   <td className="py-3 px-4">
                     <img
-                       src={`https://d16rjkce63f6ku.cloudfront.net/${cat.image}`}
+                      src={`${CLOUDFRONT_URL}/${cat.image}`}
                       alt={cat.name}
                       className="w-12 h-12 rounded-lg object-cover border"
                     />
@@ -211,11 +214,18 @@ export default function CategoryListPage() {
                       className="text-red-600 hover:text-red-800 disabled:opacity-50"
                       disabled={loadingId === cat._id}
                     >
-                      {loadingId === cat._id ? "Deleting..." : <FiTrash2 size={18} />}
+                      {loadingId === cat._id ? "..." : <FiTrash2 size={18} />}
                     </button>
                   </td>
                 </tr>
               ))}
+              {filteredCategories.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-5 text-center text-gray-500 italic">
+                    {categories.length === 0 ? "No categories found" : "No categories match your search"}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

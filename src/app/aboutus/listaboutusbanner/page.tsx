@@ -1,192 +1,251 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FiEdit, FiTrash2, FiEye, FiFilter } from "react-icons/fi";
 import Link from "next/link";
+import { FiTrash2, FiPlus, FiRefreshCw } from "react-icons/fi";
+import { getAbout, deleteAbout, getImageUrl } from "@/api";
 
-type AboutBanner = {
-  id: number;
-  image: string;
-  description: string;
-  date: string;
+type AboutContent = {
+  _id: string;
+  bannerImages?: string[];
+  textOnBanner?: string;
+  whatWeDo?: Array<{
+    title?: string;
+    description?: string;
+    image?: string[];
+  }>;
+  sections?: Array<{
+    heading?: string;
+    title?: string;
+    place?: string;
+    description?: string;
+    image?: string[];
+  }>;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export default function ListAboutUsBanner() {
-  const [banners, setBanners] = useState<AboutBanner[]>([
-    {
-      id: 1,
-      image: "/banner1.jpg",
-      description: "We are committed to delivering innovative and high-quality solutions.",
-      date: "2025-10-10",
-    },
-    {
-      id: 2,
-      image: "/banner2.jpg",
-      description: "Our team focuses on customer satisfaction and long-term partnerships.",
-      date: "2025-10-12",
-    },
-    {
-      id: 3,
-      image: "/banner3.jpg",
-      description: "Dedicated to creating value and excellence through technology.",
-      date: "2025-10-15",
-    },
-  ]);
+  const [about, setAbout] = useState<AboutContent | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const [search, setSearch] = useState("");
-
-  const filteredBanners = banners.filter((banner) =>
-    banner.description.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const handleDelete = (id: number) => {
-    setBanners(banners.filter((b) => b.id !== id));
+  const fetchAbout = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await getAbout();
+      setAbout(response?.data || null);
+    } catch (err: any) {
+      console.error("Error fetching about content:", err);
+      setError(err?.response?.data?.message || "Failed to load about content");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchAbout();
+  }, []);
+
+  const handleDelete = async () => {
+    if (!about?._id) return;
+    if (!confirm("This will remove the About content. Continue?")) return;
+
+    try {
+      setDeleting(true);
+      await deleteAbout(about._id);
+      setAbout(null);
+      alert("About content deleted successfully ✅");
+    } catch (err: any) {
+      console.error("Error deleting about content:", err);
+      alert(err?.response?.data?.message || "Failed to delete about content ❌");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const formatDate = (date?: string) => {
+    if (!date) return "—";
+    return new Date(date).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="flex items-center gap-3 text-gray-600">
+          <FiRefreshCw className="h-5 w-5 animate-spin" />
+          <span>Loading about content...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 flex justify-center">
-      <div className="w-full max-w-7xl bg-white rounded-2xl shadow-sm p-6">
-        {/* ======= HEADER SECTION ======= */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+      <div className="w-full max-w-6xl bg-white rounded-2xl shadow-sm p-6 space-y-8">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-gray-800">About Us Banners</h2>
-            <p className="text-gray-500 text-sm">
-              Manage your About Us banners and listings.
+            <h1 className="text-2xl font-bold text-gray-800">About Page Content</h1>
+            <p className="text-sm text-gray-500">
+              Manage the banners, sections, and messages displayed on your About page.
             </p>
           </div>
-          <Link href="/aboutus/addaboutusbanner">
-          <button className="mt-3 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow transition">
-            + Add Banner
-          </button>
-          </Link>
-        </div>
-
-        {/* ======= SEARCH BAR ======= */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 mb-6">
-          <div className="flex items-center w-full sm:w-2/3 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500 transition">
-            <input
-              type="text"
-              placeholder="Search banners..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 bg-transparent outline-none text-sm text-gray-700"
-            />
-          </div>
-
-          <select className="w-full sm:w-1/4 border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 text-sm focus:ring-blue-500">
-            <option>All Categories</option>
-            <option>Company</option>
-            <option>Team</option>
-            <option>Mission</option>
-            <option>Vision</option>
-          </select>
-
-          <button className="border border-gray-200 p-2 rounded-lg hover:bg-gray-100 transition">
-            <FiFilter className="text-gray-600" size={18} />
-          </button>
-        </div>
-
-        {/* ======= TABLE SECTION ======= */}
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-200 rounded-lg text-sm md:text-base">
-            <thead className="bg-blue-600 text-white">
-              <tr>
-                <th className="py-3 px-4 text-left">Banner Image</th>
-                <th className="py-3 px-4 text-left">Description</th>
-                <th className="py-3 px-4 text-center">Date</th>
-                <th className="py-3 px-4 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredBanners.map((banner) => (
-                <tr key={banner.id} className="border-t hover:bg-gray-50">
-                  <td className="py-3 px-4">
-                    <Image
-                      src={banner.image}
-                      alt="Banner"
-                      width={60}
-                      height={60}
-                      className="rounded-lg object-cover border"
-                    />
-                  </td>
-                  <td className="py-3 px-4 max-w-md truncate text-gray-700">
-                    {banner.description}
-                  </td>
-                  <td className="py-3 px-4 text-center text-gray-700">{banner.date}</td>
-                  <td className="py-3 px-4 text-center">
-                    <div className="flex justify-center space-x-3">
-                      <button className="text-blue-600 hover:text-blue-800">
-                        <FiEye size={18} />
-                      </button>
-                      <button className="text-yellow-500 hover:text-yellow-700">
-                        <FiEdit size={18} />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(banner.id)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        <FiTrash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredBanners.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={4}
-                    className="text-center py-6 text-gray-500 italic"
-                  >
-                    No banners found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* ======= MOBILE VIEW ======= */}
-        <div className="mt-6 md:hidden space-y-4">
-          {filteredBanners.map((banner) => (
-            <div
-              key={banner.id}
-              className="bg-gray-100 rounded-xl p-4 shadow-sm border border-gray-200"
+          <div className="flex items-center gap-3">
+            <button
+              onClick={fetchAbout}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100"
             >
-              <div className="flex items-center space-x-3 mb-3">
-                <Image
-                  src={banner.image}
-                  alt="Banner"
-                  width={60}
-                  height={60}
-                  className="rounded-lg object-cover border"
-                />
-                <div>
-                  <p className="text-gray-700 text-sm font-medium">
-                    {banner.description.length > 50
-                      ? banner.description.slice(0, 50) + "..."
-                      : banner.description}
-                  </p>
-                  <p className="text-gray-400 text-xs mt-1">{banner.date}</p>
+              <FiRefreshCw /> Refresh
+            </button>
+            <Link href="/aboutus/addaboutusbanner" className="inline-flex">
+              <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                <FiPlus /> {about ? "Add New Content" : "Create Content"}
+              </button>
+            </Link>
+          </div>
+        </header>
+
+        {error && (
+          <div className="rounded-lg bg-red-100 text-red-700 px-4 py-3 text-sm">
+            {error}
+          </div>
+        )}
+
+        {!about ? (
+          <div className="border border-dashed border-gray-300 rounded-2xl p-10 text-center text-gray-500">
+            <p className="text-lg font-medium mb-2">No About content found</p>
+            <p className="text-sm mb-6">
+              Create a new About page entry to showcase your organisation's story.
+            </p>
+            <Link href="/aboutus/addaboutusbanner" className="inline-flex">
+              <button className="px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                Create About Content
+              </button>
+            </Link>
+          </div>
+        ) : (
+          <>
+            <section className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h2 className="text-lg font-semibold text-gray-800">Banner</h2>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  about.isActive ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-600"
+                }`}>
+                  {about.isActive ? "Visible" : "Hidden"}
+                </span>
+              </div>
+              {about.textOnBanner && (
+                <p className="text-gray-700 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                  {about.textOnBanner}
+                </p>
+              )}
+              {about.bannerImages?.length ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {about.bannerImages.map((img, idx) => (
+                    <Image
+                      key={`${img}-${idx}`}
+                      src={getImageUrl(img)}
+                      alt={`Banner ${idx + 1}`}
+                      width={400}
+                      height={240}
+                      className="h-48 w-full object-cover rounded-xl border"
+                    />
+                  ))}
                 </div>
-              </div>
+              ) : (
+                <p className="text-sm text-gray-500">No banner images uploaded.</p>
+              )}
+            </section>
 
-              <div className="flex justify-end space-x-4">
-                <FiEye className="text-blue-600 cursor-pointer" />
-                <FiEdit className="text-yellow-500 cursor-pointer" />
-                <FiTrash2
-                  onClick={() => handleDelete(banner.id)}
-                  className="text-red-600 cursor-pointer"
-                />
-              </div>
-            </div>
-          ))}
+            {about.whatWeDo && about.whatWeDo.length > 0 && (
+              <section className="space-y-4">
+                <h2 className="text-lg font-semibold text-gray-800">What We Do</h2>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {about.whatWeDo.map((item, index) => (
+                    <div key={index} className="border border-gray-200 rounded-xl p-4 space-y-3">
+                      {item.title && <h3 className="font-semibold text-gray-800">{item.title}</h3>}
+                      {item.description && <p className="text-sm text-gray-600">{item.description}</p>}
+                      {item.image && item.image.length > 0 && (
+                        <Image
+                          src={getImageUrl(item.image[0])}
+                          alt={item.title || "What we do"}
+                          width={320}
+                          height={200}
+                          className="h-36 w-full object-cover rounded-lg"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
-          {filteredBanners.length === 0 && (
-            <p className="text-center text-gray-500 italic">No banners found.</p>
-          )}
-        </div>
+            {about.sections && about.sections.length > 0 && (
+              <section className="space-y-4">
+                <h2 className="text-lg font-semibold text-gray-800">Highlighted Sections</h2>
+                <div className="space-y-4">
+                  {about.sections.map((section, index) => (
+                    <div key={index} className="border border-gray-200 rounded-xl p-5 space-y-3">
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                        <div>
+                          {section.heading && (
+                            <h3 className="text-base font-semibold text-gray-800">{section.heading}</h3>
+                          )}
+                          {section.title && (
+                            <p className="text-sm text-gray-600">{section.title}</p>
+                          )}
+                        </div>
+                        {section.place && (
+                          <span className="text-xs font-medium text-blue-600 bg-blue-50 rounded-full px-3 py-1 self-start md:self-auto">
+                            {section.place}
+                          </span>
+                        )}
+                      </div>
+                      {section.description && (
+                        <p className="text-sm text-gray-600">{section.description}</p>
+                      )}
+                      {section.image && section.image.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {section.image.map((img, idx) => (
+                            <Image
+                              key={`${img}-${idx}`}
+                              src={getImageUrl(img)}
+                              alt={section.heading || "Section image"}
+                              width={260}
+                              height={160}
+                              className="h-32 w-full object-cover rounded-lg border"
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <footer className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-gray-200 pt-4">
+              <div className="text-xs text-gray-500">
+                <p>Created: {formatDate(about.createdAt)}</p>
+                <p>Last updated: {formatDate(about.updatedAt)}</p>
+              </div>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-60"
+              >
+                <FiTrash2 /> {deleting ? "Removing..." : "Delete Content"}
+              </button>
+            </footer>
+          </>
+        )}
       </div>
     </div>
   );

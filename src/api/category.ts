@@ -6,16 +6,11 @@ export const getCategories = async () => {
   return response.data;
 };
 
-// Get single category by ID
-export const getCategoryById = async (id: string) => {
-  const response = await apiClient.get(`/api/web/v1/categories/${id}`);
-  return response.data;
-};
-
 // Create new category
 export const createCategory = async (categoryData: {
   name: string;
-  categoryImage?: string;
+  description?: string;
+  image: string;
 }) => {
   const response = await apiClient.post("/api/web/v1/categories", categoryData);
   return response.data;
@@ -26,7 +21,8 @@ export const updateCategory = async (
   id: string,
   categoryData: {
     name?: string;
-    categoryImage?: string;
+    description?: string;
+    image?: string;
   }
 ) => {
   const response = await apiClient.put(
