@@ -17,6 +17,22 @@ export const getProductsByCategoryId = async (categoryId: string) => {
   const response = await apiClient.get(`/api/web/v1/product/category/${categoryId}`);
   return response.data;
 };
+// Update product by ID
+export const updateProductById = async (
+  id: string,
+  productData: {
+    name?: string;
+    price?: string;
+    brand?: string;
+  }
+) => {
+  const response = await apiClient.put(
+    `/api/web/v1/product/${id}`,
+    productData
+  );
+  return response.data;
+};
+
 
 // Create new product
 export const createProduct = async (productData: {

@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 //import { GrUserAdmin } from "react-icons/gr";
 import { BiCategory } from "react-icons/bi";
-import { GiTatteredBanner } from "react-icons/gi";
+import { GiTatteredBanner,GiKnightBanner } from "react-icons/gi";
+import { IoMan } from "react-icons/io5";
 import { FcAbout } from "react-icons/fc";
 import { MdContactPhone } from "react-icons/md";
 import {
@@ -51,6 +52,24 @@ const navigation = [
     subItems: [
       { name: 'Add Banner', href: '/banner/addbanner' },
       { name: 'List Banner', href: '/banner/listbanner' },
+    ],
+  },
+  {
+    name: 'OfferBanner',
+    href: '#',
+    icon: GiKnightBanner,
+    subItems: [
+      { name: 'Add OfferBanner', href: '/offerbanner/addofferbanner' },
+      { name: 'List OfferBanner', href: '/offerbanner/listofferbanner' },
+    ],
+  },
+  {
+    name: 'Partner',
+    href: '#',
+    icon: IoMan,
+    subItems: [
+      { name: 'Add Partner', href: '/partner/addpartner' },
+      { name: 'List Partner', href: '/partner/listpartner' },
     ],
   },
   {
